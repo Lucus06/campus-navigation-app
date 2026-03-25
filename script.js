@@ -1,22 +1,4 @@
-/* =====================================================
-   Campus Navigation System — script.js
-   =====================================================
 
-   ▶ FIREBASE SETUP (Step-by-step):
-   1. Go to https://console.firebase.google.com
-   2. Click "Add project" → name it "campus-nav" → Create
-   3. Click the </> (Web) icon to register your app
-   4. Copy the firebaseConfig object and paste it below
-   5. In Firebase console → Build → Firestore Database
-   6. Click "Create database" → Start in TEST MODE → Done
-   7. Save & push to GitHub — data now syncs live!
-
-   If you leave FIREBASE_CONFIG empty, the app works
-   normally with localStorage (no setup needed).
-===================================================== */
-
-
-// ─── PASTE YOUR FIREBASE CONFIG HERE ────────────────
 const FIREBASE_CONFIG = {
 
   apiKey: "AIzaSyDSvRvpFF3fUQW5BZHmumRxc9QmRzdlsYA",
@@ -29,27 +11,6 @@ const FIREBASE_CONFIG = {
 
 };
 
-// ─────────────────────────────────────────────────────
-
-/*
-  ╔══════════════════════════════════════════════════╗
-  ║   IMPORTANT — ADD YOUR CAMPUS COORDINATES        ║
-  ║                                                  ║
-  ║   Each building needs lat/lng to show on the     ║
-  ║   map and enable navigation.                     ║
-  ║                                                  ║
-  ║   HOW TO FIND COORDINATES:                       ║
-  ║   1. Open Google Maps                            ║
-  ║   2. Right-click on your building                ║
-  ║   3. Click the coordinates shown at the top      ║
-  ║   4. Copy lat, lng into the fields below         ║
-  ║                                                  ║
-  ║   OR use Admin Panel → Edit Building → 🗺️ Pick   ║
-  ╚══════════════════════════════════════════════════╝
-
-  The coordinates below are APPROXIMATE for Trivandrum.
-  Replace with your actual campus coordinates.
-*/
 
 // ─── CAMPUS CENTER (used for default map view) ──────
 const CAMPUS_CENTER = { lat: 8.5268, lng: 76.9506 };
