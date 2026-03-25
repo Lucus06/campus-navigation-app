@@ -10,7 +10,7 @@ const DEFAULT_DATA = {
     "CSE Department": {
       category: "department", icon: "💻", color: "#3b82f6",
       description: "Computer Science & Engineering",
-      image: "images/IT-DEPAT.jpg",
+      image: "",
       rooms: [
         { id: "cse-r1", name: "A-101", type: "Lab",        floor: 1, capacity: 40, image: "" },
         { id: "cse-r2", name: "A-102", type: "Lab",        floor: 1, capacity: 40, image: "" },
@@ -23,23 +23,24 @@ const DEFAULT_DATA = {
         { id: "cse-t3", name: "Dr. Sneha Pillai",  subject: "Database Systems",            room: "A-203", phone: "ext-203", email: "sneha.pillai@college.edu", image: "" }
       ]
     },
-    "ECE Department": {
+    "CH Department": {
       category: "department", icon: "⚡", color: "#f59e0b",
-      description: "Electronics & Communication Engineering",
-      image: "images/cse.jpg",
+      description: "Chemical Engineering",
+      image: "images/CH-Block.jpeg",
       rooms: [
-        { id: "ece-r1", name: "B-101", type: "Lab",        floor: 1, capacity: 35, image: "" },
-        { id: "ece-r2", name: "B-202", type: "Staff Room", floor: 2, capacity: 8,  image: "" },
-        { id: "ece-r3", name: "B-103", type: "Classroom",  floor: 1, capacity: 55, image: "" }
+        { id: "ch-r1", name: "B-101", type: "Lab",        floor: 1, capacity: 35, image: "" },
+        { id: "ch-r2", name: "B-202", type: "Staff Room", floor: 2, capacity: 8,  image: "" },
+        { id: "ch-r3", name: "B-103", type: "Classroom",  floor: 1, capacity: 55, image: "" }
       ],
       teachers: [
-        { id: "ece-t1", name: "Prof. Rajesh Nair",    subject: "VLSI Design",        room: "B-202", phone: "ext-211", email: "rajesh.nair@college.edu",   image: "" },
-        { id: "ece-t2", name: "Dr. Anitha Krishnan",  subject: "Signal Processing",  room: "B-202", phone: "ext-212", email: "anitha.kr@college.edu",     image: "" }
+        { id: "ch-t1", name: "Prof. Rajesh Nair",    subject: "VLSI Design",        room: "B-202", phone: "ext-211", email: "rajesh.nair@college.edu",   image: "" },
+        { id: "ch-t2", name: "Dr. Anitha Krishnan",  subject: "Signal Processing",  room: "B-202", phone: "ext-212", email: "anitha.kr@college.edu",     image: "" }
       ]
     },
     "IT Department": {
       category: "department", icon: "⚙️", color: "#8b5cf6",
       description: "Information Technology",
+      image: "images/IT-DEPAT.jpg",
       rooms: [
         { id: "it-r1", name: "IT-101", type: "Lab",       floor: 1, capacity: 25, image: "" },
         { id: "it-r2", name: "IT-102", type: "Classroom", floor: 1, capacity: 45, image: "" }
@@ -51,6 +52,7 @@ const DEFAULT_DATA = {
     "ME Department": {
       category: "department", icon: "🔧", color: "#ef4444",
       description: "Mechanical Engineering",
+      image: "images/MECH.jpeg",
       rooms: [
         { id: "me-r1", name: "M-101", type: "Workshop",  floor: 1, capacity: 30, image: "" },
         { id: "me-r2", name: "M-202", type: "Staff Room", floor: 2, capacity: 8, image: "" }
@@ -58,10 +60,23 @@ const DEFAULT_DATA = {
       teachers: [
         { id: "me-t1", name: "Dr. Suresh Babu", subject: "Thermodynamics", room: "M-202", phone: "ext-241", email: "suresh.babu@college.edu", image: "" }
       ]
-    },
+    }, 
+    "FT Department": {
+      category: "department", icon: "🔧", color: "#ef4444",
+      description: "Mechanical Engineering",
+      image: "images/FT-BLock.jpeg",
+      rooms: [
+        { id: "ft-r1", name: "CC-101", type: "Workshop",  floor: 1, capacity: 30, image: "" },
+        { id: "ft-r2", name: "CC-202", type: "Staff Room", floor: 2, capacity: 8, image: "" }
+      ],
+      teachers: [
+        { id: "ft-t1", name: "Dr. Suresh Babu", subject: "Thermodynamics", room: "CC-202", phone: "ext-241", email: "suresh.babu@college.edu", image: "" }
+      ]
+    }, 
     "RB Block": {
       category: "block", icon: "🏢", color: "#64748b",
       description: "Administrative Block",
+      image: "images/RB-Block.jpeg",
       rooms: [
         { id: "rb-r1", name: "RB-101", type: "Office", floor: 1, capacity: 10, image: "" },
         { id: "rb-r2", name: "RB-102", type: "Office", floor: 1, capacity: 10, image: "" },
@@ -72,6 +87,7 @@ const DEFAULT_DATA = {
     "RS Block": {
       category: "block", icon: "🏗️", color: "#78716c",
       description: "Research & Seminar Block",
+      image: "images/RS-Block.jpeg",
       rooms: [
         { id: "rs-r1", name: "RS-201", type: "Seminar Hall", floor: 2, capacity: 100, image: "" },
         { id: "rs-r2", name: "RS-202", type: "Lab",          floor: 2, capacity: 30,  image: "" }
@@ -81,6 +97,7 @@ const DEFAULT_DATA = {
     "CC": {
       category: "block", icon: "🖱️", color: "#0ea5e9",
       description: "Central Computing Center",
+      image: "images/CC-BLock.jpeg",
       rooms: [
         { id: "cc-r1", name: "CC-1 Computer Lab", type: "Lab",      floor: 1, capacity: 60, image: "" },
         { id: "cc-r2", name: "CC-2 Server Room",  type: "Office",   floor: 1, capacity: 5,  image: "" }
@@ -90,6 +107,7 @@ const DEFAULT_DATA = {
     "Library": {
       category: "facility", icon: "📚", color: "#d97706",
       description: "Central Library & Knowledge Hub",
+      image: "images/Central-Library.jpeg",
       rooms: [
         { id: "lib-r1", name: "Reading Hall",     type: "Hall",  floor: 1, capacity: 150, image: "" },
         { id: "lib-r2", name: "Digital Section",  type: "Lab",   floor: 1, capacity: 40,  image: "" },
@@ -100,6 +118,7 @@ const DEFAULT_DATA = {
     "Food Court": {
       category: "facility", icon: "🍽️", color: "#84cc16",
       description: "Campus Dining & Refreshments",
+      image: "images/Food-Court.jpeg",
       rooms: [
         { id: "fc-r1", name: "Main Dining Hall", type: "Hall",  floor: 1, capacity: 200, image: "" },
         { id: "fc-r2", name: "Cafe Corner",      type: "Other", floor: 1, capacity: 40,  image: "" }
