@@ -23,18 +23,18 @@ const DEFAULT_DATA = {
         { id: "cse-t3", name: "Dr. Sneha Pillai",  subject: "Database Systems",            room: "A-203", phone: "ext-203", email: "sneha.pillai@college.edu", image: "" }
       ]
     },
-    "ECE Department": {
-      category: "department", icon: "⚡", color: "#f59e0b",
-      description: "Electronics & Communication Engineering",
+    "CE Department": {
+      category: "department", icon: "👷‍♂️", color: "#f59e0b",
+      description: " Civil Engineering",
       image: "images/cse.jpg",
       rooms: [
-        { id: "ece-r1", name: "B-101", type: "Lab",        floor: 1, capacity: 35, image: "" },
-        { id: "ece-r2", name: "B-202", type: "Staff Room", floor: 2, capacity: 8,  image: "" },
-        { id: "ece-r3", name: "B-103", type: "Classroom",  floor: 1, capacity: 55, image: "" }
+        { id: "ce-r1", name: "B-101", type: "Lab",        floor: 1, capacity: 35, image: "" },
+        { id: "ce-r2", name: "B-202", type: "Staff Room", floor: 2, capacity: 8,  image: "" },
+        { id: "ce-r3", name: "B-103", type: "Classroom",  floor: 1, capacity: 55, image: "" }
       ],
       teachers: [
-        { id: "ece-t1", name: "Prof. Rajesh Nair",    subject: "VLSI Design",        room: "B-202", phone: "ext-211", email: "rajesh.nair@college.edu",   image: "" },
-        { id: "ece-t2", name: "Dr. Anitha Krishnan",  subject: "Signal Processing",  room: "B-202", phone: "ext-212", email: "anitha.kr@college.edu",     image: "" }
+        { id: "ce-t1", name: "Prof. Rajesh Nair",    subject: "VLSI Design",        room: "B-202", phone: "ext-211", email: "rajesh.nair@college.edu",   image: "" },
+        { id: "ce-t2", name: "Dr. Anitha Krishnan",  subject: "Signal Processing",  room: "B-202", phone: "ext-212", email: "anitha.kr@college.edu",     image: "" }
       ]
     },
     "IT Department": {
