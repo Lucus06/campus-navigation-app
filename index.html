@@ -1,16 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Campus Navigator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- SIDEBAR -->
+  <!-- ═══ ADMIN LOGIN SCREEN ═══ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-bg"></div>
+    <div class="login-card">
+      <div class="login-logo">🏛️</div>
+      <h2 class="login-title">Admin Login</h2>
+      <p class="login-sub">Campus Navigation System</p>
+      <div id="loginError" class="login-error hidden">Incorrect username or password.</div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="pw-toggle" onclick="togglePw()" type="button">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="doLogin()">Sign In →</button>
+      <div class="login-hint">Default: <b>admin</b> / <b>campus@123</b></div>
+    </div>
+  </div>
+
+  <!-- ═══ SIDEBAR ═══ -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <div class="brand-icon">🏛️</div>
@@ -21,13 +46,16 @@
     </div>
 
     <nav class="sidebar-nav">
-      <a href="#" class="nav-item active" data-view="home" onclick="navigate('home', this)">
+      <a href="#" class="nav-item active" data-view="home" onclick="navigate('home',this)">
         <span class="nav-icon">🏠</span><span>Home</span>
       </a>
-      <a href="#" class="nav-item" data-view="search" onclick="navigate('search', this)">
+      <a href="#" class="nav-item" data-view="search" onclick="navigate('search',this)">
         <span class="nav-icon">🔍</span><span>Search</span>
       </a>
-      <a href="#" class="nav-item" data-view="admin" onclick="navigate('admin', this)">
+      <a href="#" class="nav-item" data-view="map" onclick="navigate('map',this)">
+        <span class="nav-icon">🗺️</span><span>Campus Map</span>
+      </a>
+      <a href="#" class="nav-item" data-view="admin" onclick="requestAdmin(this)">
         <span class="nav-icon">⚙️</span><span>Admin Panel</span>
       </a>
     </nav>
@@ -35,18 +63,22 @@
     <div class="sidebar-footer">
       <div class="eco-badge">🌱 Eco-Friendly</div>
       <p class="eco-text">Paperless campus navigation</p>
+      <div id="firebaseStatus" class="db-status">💾 Local Storage</div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn"
+        style="display:none;margin-top:10px;width:100%;justify-content:center;color:#ef4444;border-color:#fca5a5"
+        onclick="doLogout()">🚪 Logout Admin</button>
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
+  <!-- ═══ MAIN ═══ -->
   <main class="main" id="main">
 
-    <!-- TOP BAR -->
     <div class="topbar">
       <button class="hamburger" onclick="toggleSidebar()">☰</button>
       <div class="topbar-search">
         <span class="search-icon">🔍</span>
-        <input type="text" id="globalSearch" placeholder="Search rooms, staff, departments…" oninput="globalSearchHandler(this.value)" autocomplete="off">
+        <input type="text" id="globalSearch" placeholder="Search rooms, staff, departments…"
+          oninput="globalSearchHandler(this.value)" autocomplete="off">
         <div class="search-dropdown" id="searchDropdown"></div>
       </div>
       <div class="topbar-right">
@@ -54,57 +86,67 @@
       </div>
     </div>
 
-    <!-- VIEWS -->
     <div class="view-container">
 
-      <!-- HOME VIEW -->
+      <!-- HOME -->
       <section id="view-home" class="view active">
-        <div class="view-hero">
+        <div class="view-hero" id="viewHero">
+          <div class="hero-overlay"></div>
           <div class="hero-text">
             <h1>Campus Directory</h1>
             <p>Explore departments, rooms, labs, and staff across our campus</p>
           </div>
           <div class="hero-stats" id="heroStats"></div>
         </div>
-
         <div class="filter-bar">
-          <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
-          <button class="filter-btn" onclick="filterCards('department', this)">Departments</button>
-          <button class="filter-btn" onclick="filterCards('block', this)">Blocks</button>
-          <button class="filter-btn" onclick="filterCards('facility', this)">Facilities</button>
+          <button class="filter-btn active" onclick="filterCards('all',this)">All</button>
+          <button class="filter-btn" onclick="filterCards('department',this)">Departments</button>
+          <button class="filter-btn" onclick="filterCards('block',this)">Blocks</button>
+          <button class="filter-btn" onclick="filterCards('facility',this)">Facilities</button>
         </div>
-
         <div class="cards-grid" id="cardsGrid"></div>
       </section>
 
-      <!-- DETAIL VIEW -->
+      <!-- DETAIL -->
       <section id="view-detail" class="view">
         <div id="detailContent"></div>
       </section>
 
-      <!-- SEARCH VIEW -->
+      <!-- SEARCH -->
       <section id="view-search" class="view">
         <div class="search-view-header">
           <h2>Search</h2>
-          <p>Find any room, teacher, or building instantly</p>
+          <p>Find any room, teacher, or building — then tap 🧭 Navigate</p>
         </div>
         <div class="search-bar-large">
           <span>🔍</span>
-          <input type="text" id="searchInput" placeholder="Type to search…" oninput="performSearch(this.value)" autofocus>
+          <input type="text" id="searchInput" placeholder="Type to search…" oninput="performSearch(this.value)">
         </div>
         <div class="search-filters">
-          <label><input type="checkbox" id="filterRooms" checked onchange="reSearch()"> Rooms</label>
-          <label><input type="checkbox" id="filterTeachers" checked onchange="reSearch()"> Teachers</label>
+          <label><input type="checkbox" id="filterRooms"     checked onchange="reSearch()"> Rooms</label>
+          <label><input type="checkbox" id="filterTeachers"  checked onchange="reSearch()"> Teachers</label>
           <label><input type="checkbox" id="filterBuildings" checked onchange="reSearch()"> Buildings</label>
         </div>
         <div id="searchResults" class="search-results"></div>
       </section>
 
-      <!-- ADMIN VIEW -->
+      <!-- CAMPUS MAP -->
+      <section id="view-map" class="view">
+        <div class="search-view-header">
+          <h2>🗺️ Campus Map</h2>
+          <p>All buildings on the map. Click a marker to navigate.</p>
+        </div>
+        <div id="campusFullMap" class="full-map-wrap"></div>
+        <div id="mapBuildingList" class="map-building-list"></div>
+      </section>
+
+      <!-- ADMIN -->
       <section id="view-admin" class="view">
         <div class="admin-header">
-          <h2>Admin Panel</h2>
-          <p>Manage campus data — buildings, rooms, and staff</p>
+          <div>
+            <h2>Admin Panel</h2>
+            <p>Manage campus data — buildings, rooms, and staff</p>
+          </div>
           <button class="btn btn-primary" onclick="openBuildingModal()">+ Add Building</button>
         </div>
         <div id="adminContent"></div>
@@ -113,10 +155,49 @@
     </div>
   </main>
 
-  <!-- MODAL OVERLAY -->
+  <!-- ═══ MODAL OVERLAY ═══ -->
   <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
 
-  <!-- BUILDING MODAL -->
+  <!-- ═══ NAVIGATION MODAL ═══ -->
+  <div class="modal modal-nav" id="navModal">
+    <div class="modal-header">
+      <h3>🧭 Navigate to Campus</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="nav-fields">
+        <div class="form-group">
+          <label>📍 From — Your Current Location</label>
+          <div class="nav-from-row">
+            <select id="navFrom" onchange="onFromChange()">
+              <option value="gps">📡 Use My GPS Location</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="refreshGPS()" title="Refresh GPS">🔄</button>
+          </div>
+          <div class="gps-status" id="gpsStatus"></div>
+        </div>
+        <div class="nav-arrow-wrap"><div class="nav-arrow">↓</div></div>
+        <div class="form-group">
+          <label>🏢 To — Destination</label>
+          <input type="text" id="navTo" readonly class="nav-dest-input">
+        </div>
+      </div>
+      <div id="navMap" class="nav-map-area"></div>
+      <div id="navInfo" class="nav-info hidden">
+        <div class="nav-info-item"><span class="ni-icon">🚶</span><span id="navTime">–</span></div>
+        <div class="nav-info-item"><span class="ni-icon">📏</span><span id="navDist">–</span></div>
+        <div class="nav-info-item"><span class="ni-icon">🧭</span><span id="navMode">Walking</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" id="startNavBtn" onclick="startNavigation()">
+        🗺️ Get Directions
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ BUILDING MODAL ═══ -->
   <div class="modal" id="buildingModal">
     <div class="modal-header">
       <h3 id="modalTitle">Add Building</h3>
@@ -146,9 +227,29 @@
         <label>Description</label>
         <input type="text" id="bldDesc" placeholder="Short description">
       </div>
-      <div class="form-group">
-        <label>Color Accent</label>
-        <input type="color" id="bldColor" value="#3b82f6">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Color Accent</label>
+          <input type="color" id="bldColor" value="#3b82f6">
+        </div>
+        <div class="form-group">
+          <label>Card Image URL</label>
+          <input type="text" id="bldImage" placeholder="images/cse.jpg">
+        </div>
+      </div>
+      <div class="coord-section">
+        <div class="coord-label">📍 GPS Coordinates <span style="font-weight:400;color:var(--text-3)">(for map & navigation)</span></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Latitude</label>
+            <input type="number" id="bldLat" placeholder="8.5268" step="0.00001">
+          </div>
+          <div class="form-group">
+            <label>Longitude</label>
+            <input type="number" id="bldLng" placeholder="76.9506" step="0.00001">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="openCoordPicker()" type="button">🗺️ Pick on Map</button>
       </div>
     </div>
     <div class="modal-footer">
@@ -157,7 +258,7 @@
     </div>
   </div>
 
-  <!-- ROOM MODAL -->
+  <!-- ═══ ROOM MODAL ═══ -->
   <div class="modal" id="roomModal">
     <div class="modal-header">
       <h3 id="roomModalTitle">Add Room</h3>
@@ -174,13 +275,8 @@
         <div class="form-group">
           <label>Type</label>
           <select id="roomType">
-            <option>Lab</option>
-            <option>Classroom</option>
-            <option>Staff Room</option>
-            <option>Office</option>
-            <option>Workshop</option>
-            <option>Hall</option>
-            <option>Other</option>
+            <option>Lab</option><option>Classroom</option><option>Staff Room</option>
+            <option>Office</option><option>Workshop</option><option>Hall</option><option>Other</option>
           </select>
         </div>
       </div>
@@ -205,7 +301,7 @@
     </div>
   </div>
 
-  <!-- TEACHER MODAL -->
+  <!-- ═══ TEACHER MODAL ═══ -->
   <div class="modal" id="teacherModal">
     <div class="modal-header">
       <h3 id="teacherModalTitle">Add Staff</h3>
@@ -247,7 +343,7 @@
     </div>
   </div>
 
-  <!-- CONFIRM DELETE MODAL -->
+  <!-- ═══ CONFIRM DELETE ═══ -->
   <div class="modal modal-sm" id="confirmModal">
     <div class="modal-header">
       <h3>Confirm Delete</h3>
@@ -262,9 +358,87 @@
     </div>
   </div>
 
+  <!-- ═══ CREDENTIALS MODAL ═══ -->
+  <div class="modal modal-sm" id="credsModal">
+    <div class="modal-header">
+      <h3>Change Admin Credentials</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="credsError" class="login-error hidden">Current password is incorrect.</div>
+      <div class="form-group">
+        <label>New Username</label>
+        <input type="text" id="newUser" placeholder="New username">
+      </div>
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="currentPass" placeholder="Verify current password">
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="newPass" placeholder="Minimum 6 characters">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCredentials()">Save</button>
+    </div>
+  </div>
+
+  <!-- ═══ CAMPUS IMAGE MODAL ═══ -->
+  <div class="modal modal-sm" id="campusImgModal">
+    <div class="modal-header">
+      <h3>Set Campus Hero Image</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">
+        Paste a URL to your campus photo. Use <code>images/campus.jpg</code> for a local file.
+      </p>
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="text" id="campusImgUrl" placeholder="https://… or images/campus.jpg"
+          oninput="previewCampusImg(this.value)">
+      </div>
+      <div id="campusImgPreview" style="width:100%;height:100px;border-radius:8px;background:#e2e8f0;overflow:hidden">
+        <img id="campusImgPreviewImg" src="" style="width:100%;height:100%;object-fit:cover;display:none">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCampusImage()">Apply</button>
+    </div>
+  </div>
+
+  <!-- ═══ COORD PICKER MODAL ═══ -->
+  <div class="modal modal-sm" id="coordPickerModal">
+    <div class="modal-header">
+      <h3>📍 Pick Location on Map</h3>
+      <button class="modal-close" onclick="closeCoordPicker()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:10px">
+        Click exactly where the building is on the map.
+      </p>
+      <div id="coordPickerMap" style="width:100%;height:280px;border-radius:8px;overflow:hidden;border:1px solid var(--border)"></div>
+      <div id="pickedCoords" class="picked-coords">No location selected yet.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCoordPicker()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmPickedCoord()">Use This Location</button>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
+  <!-- Firebase v9 Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <script src="script.js"></script>
 </body>
-</html> a
+</html>
